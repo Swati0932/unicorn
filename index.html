@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Glass Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Orbitron', sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: #000;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #ff66cc;
+  padding: 10px;
+}
+
+/* PARTICLES */
+#particles {
+  position: fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  z-index:-1;
+}
+
+/* CARD */
+.card {
+  background: rgba(255,255,255,0.05);
+  border-radius: 20px;
+  border: 1px solid rgba(255,102,204,0.4);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 32px rgba(255,102,204,0.4);
+  padding: 2rem;
+  width: 300px;
+  text-align: center;
+  transition: 0.5s;
+  margin: 15px;
+}
+
+.card:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px #ff66cc, 0 0 40px #ff66cc inset;
+}
+
+/* TEXT */
+h2,p,#result {
+  font-weight:bold;
+  background: linear-gradient(45deg,#ff66cc,#ff33ff,#ff99ff);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  text-shadow:0 0 5px #ff66cc;
+}
+
+/* INPUT */
+input {
+  width:90%;
+  padding:10px;
+  margin:15px 0;
+  border-radius:10px;
+  border:1px solid #ff66cc;
+  background:rgba(255,102,204,0.05);
+  color:#ff66cc;
+  outline:none;
+}
+
+/* BUTTON */
+.button {
+  padding:10px 25px;
+  border-radius:10px;
+  border:1px solid #ff66cc;
+  background:rgba(255,102,204,0.1);
+  color:#ff66cc;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.button:hover {
+  transform:scale(1.05);
+  box-shadow:0 0 15px #ff66cc;
+}
+
+/* LAYOUT */
+.container {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:15px;
+}
+
+.section {
+  display:none;
+}
+
+.active {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:15px;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 1024px) {
+  .card {
+    width: 45%;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .card {
+    width: 95%;
+  }
+
+  input, .button {
+    width: 100%;
+  }
+
+  h2 {
+    font-size: 1.2rem;
+  }
+
+  p {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    width: 100%;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🕵️‍♂️ Cyber Alert Dashboard</h1>
+
+<!-- MENU -->
+<div id="menu" class="container section active">
+
+  <div class="card">
+    <h2>Dashboard</h2>
+    <p>Overview of all metrics</p>
+    <button class="button" onclick="openSection('dashboard')">Open</button>
+  </div>
+
+  <div class="card">
+    <h2>Analytics</h2>
+    <p>Real-time data insights</p>
+    <button class="button" onclick="openSection('analytics')">View</button>
+  </div>
+
+  <div class="card">
+    <h2>Settings</h2>
+    <p>Customize system</p>
+    <button class="button" onclick="openSection('settings')">Edit</button>
+  </div>
+
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="container section">
+  <div class="card">
+    <h2>Dashboard Panel</h2>
+    <p>System ACTIVE</p>
+    <button class="button" onclick="backMenu()">Back</button>
+  </div>
+</div>
+
+<!-- ANALYTICS -->
+<div id="analytics" class="container section">
+  <div class="card">
+    <h2>Analytics Panel</h2>
+    <p>Live Monitoring</p>
+    <button class="button" onclick="backMenu()">Back</button>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="container section">
+  <div class="card">
+    <h2>Settings Panel</h2>
+    <p>Cyber Theme Active</p>
+    <button class="button" onclick="backMenu()">Back</button>
+  </div>
+</div>
+
+<!-- DEMO (ALWAYS VISIBLE FIXED) -->
+<div class="container" id="demo">
+
+  <div class="card">
+    <h2>Demo Threat Scanner</h2>
+    <p>Test malicious links</p>
+
+    <input id="urlInput" placeholder="Enter URL">
+
+    <button class="button" onclick="checkURL()">Scan</button>
+
+    <p id="result" style="margin-top:10px;"></p>
+
+    <hr style="margin:10px 0; border:1px solid #ff66cc33;">
+
+    <p>Malware: malware-attack-demo.com</p>
+    <p>Phishing: login-secure-bank.com</p>
+    <p>Ransomware: ransom-lock.net</p>
+    <p>DDoS: ddos-botnet.org</p>
+
+  </div>
+
+</div>
+
+<canvas id="particles"></canvas>
+
+<script>
+
+/* NAVIGATION */
+function openSection(id){
+  document.querySelectorAll(".section").forEach(sec=>{
+    sec.classList.remove("active");
+  });
+  document.getElementById(id).classList.add("active");
+}
+
+function backMenu(){
+  document.querySelectorAll(".section").forEach(sec=>{
+    sec.classList.remove("active");
+  });
+  document.getElementById("menu").classList.add("active");
+}
+
+/* URL CHECK */
+function checkURL(){
+  const url = document.getElementById('urlInput').value.toLowerCase();
+  const result = document.getElementById('result');
+
+  if(!url){
+    result.textContent = "⚠️ Enter URL first!";
+    return;
+  }
+
+  if(url.includes("malware") || url.includes("attack")){
+    result.textContent = "❌ MALWARE DETECTED!";
+  }
+  else if(url.includes("login") || url.includes("bank") || url.includes("verify")){
+    result.textContent = "❌ PHISHING DETECTED!";
+  }
+  else if(url.includes("ransom") || url.includes("lock")){
+    result.textContent = "❌ RANSOMWARE DETECTED!";
+  }
+  else if(url.includes("ddos") || url.includes("botnet")){
+    result.textContent = "❌ DDoS DETECTED!";
+  }
+  else {
+    result.textContent = "✅ SAFE LINK (Demo)";
+  }
+}
+
+/* PARTICLES */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const particles = [];
+
+for(let i=0;i<120;i++){
+  particles.push({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    r: Math.random()*2,
+    dx: (Math.random()-0.5),
+    dy: (Math.random()-0.5)
+  });
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle = "#ff66cc";
+
+  particles.forEach(p=>{
+    p.x += p.dx;
+    p.y += p.dy;
+
+    if(p.x < 0 || p.x > canvas.width) p.dx *= -1;
+    if(p.y < 0 || p.y > canvas.height) p.dy *= -1;
+
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fill();
+  });
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+</script>
+
+</body>
+</html>
